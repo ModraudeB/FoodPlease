@@ -1,0 +1,66 @@
+Instrucciones exactas para Postman (usar el environment "FoodPlease Local")
+
+baseUrl: https://bf197f524232.ngrok-free.app
+
+1) POST /auth/login
+URL: {{baseUrl}}/auth/login
+Method: POST
+Headers:
+  Content-Type: application/json
+Body (raw JSON):
+{
+  "username": "admin",
+  "password": "password"
+}
+Esperado: 200 OK con { "access_token": "..." }
+Acción: Copiar el access_token y pegarlo en la variable de environment `access_token`.
+
+2) GET /comidas
+URL: {{baseUrl}}/comidas
+Method: GET
+Headers:
+  Authorization: Bearer {{access_token}}
+Esperado: 200 OK con un array JSON (posible vacío).
+
+3) POST /comidas
+URL: {{baseUrl}}/comidas
+Method: POST
+Headers:
+  Authorization: Bearer {{access_token}}
+  Content-Type: application/json
+Body:
+{
+  "name": "Papas Fritas",
+  "price": 3.5
+}
+Esperado: 201/200 con el objeto creado que contiene `id`. Copiar ese `id` y pegarlo en la variable `last_id`.
+
+4) GET /comidas/{{last_id}}
+URL: {{baseUrl}}/comidas/{{last_id}}
+Method: GET
+Headers:
+  Authorization: Bearer {{access_token}}
+Esperado: 200 OK con el objeto creado.
+
+5) PUT /comidas/{{last_id}}
+URL: {{baseUrl}}/comidas/{{last_id}}
+Method: PUT
+Headers:
+  Authorization: Bearer {{access_token}}
+  Content-Type: application/json
+Body:
+{
+  "price": 4.0
+}
+Esperado: 200 OK con el objeto actualizado.
+
+6) DELETE /comidas/{{last_id}}
+URL: {{baseUrl}}/comidas/{{last_id}}
+Method: DELETE
+Headers:
+  Authorization: Bearer {{access_token}}
+Esperado: 204/200. Luego comprobar con GET /comidas/{{last_id}} que devuelve 404.
+
+NOTAS:
+- Asegúrate de seleccionar el environment "FoodPlease Local" en Postman antes de ejecutar.
+- Si usas el emulador y prefieres no usar ngrok, puedes usar baseUrl = http://127.0.0.1:5000 (si la app corre en el host) o usar http://10.0.2.2:5000 dentro del emulador con adb reverse.

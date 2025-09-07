@@ -1,0 +1,100 @@
+Duración objetivo: 10:00
+Proyecto: FoodPlease — demo end-to-end (Flask, ngrok, Swagger, Postman, emulador Android)
+
+INSTRUCCIONES RÁPIDAS
+- Lee en voz alta las líneas marcadas como "LEER:".
+- Cuando veas [ACCION], ejecuta la acción en pantalla.
+- Mantén ritmo tranquilo, habla claro y pausa 1-2s entre frases.
+
+0:00 - 0:20  APERTURA
+LEER: "Hola, soy [tu nombre]. En los próximos 10 minutos voy a mostrar un demo end-to-end de esta API: el backend local, su documentación Swagger, la exposición pública con ngrok, pruebas manuales con Postman y la app Android en un emulador. Explicaré cada paso y ejecutaré las pruebas en pantalla."
+
+0:20 - 0:50  PREPARACIÓN
+LEER: "Tengo abiertas las ventanas que usaré: la terminal del backend, la terminal de ngrok, Postman y el emulador. Empezamos arrancando el backend."
+[ACCION] Acomoda ventanas: Terminal backend, Terminal ngrok, Postman, Emulador.
+
+0:50 - 1:30  INICIAR BACKEND Y VERIFICAR SWAGGER
+LEER: "Inicio el backend Flask. Debe quedar escuchando en el puerto 5000."
+[ACCION] En terminal: cd C:\Users\Eduardo\Documents\FoodPlease ; python -m pip install -r requirements.txt ; python app.py
+LEER: "Aquí vemos el log del servidor. Ahora compruebo la documentación automática: abriré /docs." 
+[ACCION] Abre en navegador: http://127.0.0.1:5000/docs
+LEER: "En Swagger vemos los endpoints principales: /auth/login para autenticación y /comidas para CRUD. Esto nos guía las pruebas manuales."
+
+1:30 - 2:30  EXPLICAR Y ARRANCAR NGROK MANUALMENTE
+LEER: "Para exponer la API temporalmente al exterior uso ngrok. Arranco ngrok manualmente y mostraré la URL pública y la UI donde se registran las peticiones." 
+[ACCION] En nueva terminal: ngrok http 5000
+LEER: "Ngrok crea una URL pública que redirige al puerto 5000 local. También tiene una UI en http://127.0.0.1:4040 donde veremos las peticiones entrantes."
+
+2:30 - 3:10  MOSTRAR URL PÚBLICA Y UI DE NGROK
+[ACCION] Copia la URL pública de ngrok y abre en navegador: https://TU_NGROK_URL/docs
+[ACCION] Abre también: http://127.0.0.1:4040
+LEER: "Aquí está la URL pública. Si puedo acceder a /docs desde esta URL significa que el túnel funciona. En la UI de ngrok veremos las peticiones en tiempo real con headers y body — eso es evidencia de tráfico."
+
+3:10 - 3:40  PREPARAR POSTMAN E IMPORTAR COLECCIÓN
+LEER: "Ahora usaré Postman para ejecutar peticiones manuales. Importo la colección y el environment." 
+[ACCION] En Postman: Import -> postman_collection.json ; Import -> postman_environment.json
+LEER: "Selecciono el environment 'FoodPlease Local' y editaré su variable baseUrl para que apunte a la URL pública de ngrok."
+[ACCION] Edita variable baseUrl a: https://TU_NGROK_URL  
+
+3:40 - 4:20  AJUSTAR baseUrl EN POSTMAN (BREVE)
+LEER: "He actualizado baseUrl para que las peticiones apunten al túnel público; así probamos exactamente lo que vería un cliente remoto." 
+
+4:20 - 6:00  EJECUCIÓN MANUAL EN POSTMAN: LOGIN Y LISTAR
+LEER: "Voy a ejecutar las peticiones manualmente y explicaré cada una. Primero, login para obtener el token JWT."
+[ACCION] POST {{baseUrl}}/auth/login
+- Headers: Content-Type: application/json
+- Body: {"username":"admin","password":"password"}
+LEER: "Recibí el token. Copio el access_token y lo pego en la variable environment access_token."
+
+[ACCION] GET {{baseUrl}}/comidas
+- Header: Authorization: Bearer {{access_token}}
+LEER: "Aquí vemos la lista actual de comidas (puede estar vacía)."
+
+6:00 - 7:30  CREAR, LEER Y ACTUALIZAR
+LEER: "Ahora creo un recurso para demostrar POST."
+[ACCION] POST {{baseUrl}}/comidas
+- Headers: Authorization: Bearer {{access_token}}, Content-Type: application/json
+- Body: {"name":"Papas Fritas","price":3.5}
+LEER: "Recibí el objeto creado con id; copio ese id a la variable last_id."
+
+[ACCION] GET {{baseUrl}}/comidas/{{last_id}}
+LEER: "Lectura por id para confirmar creación."
+
+[ACCION] PUT {{baseUrl}}/comidas/{{last_id}}
+- Body: {"price":4.0}
+LEER: "Actualicé el precio; la respuesta confirma el cambio."
+
+7:30 - 8:00  BORRAR Y VERIFICAR
+[ACCION] DELETE {{baseUrl}}/comidas/{{last_id}} (Header: Authorization)
+LEER: "Borro el recurso. Después compruebo con GET /comidas/{{last_id}} que ya no existe — esperamos 404 o vacío."
+
+8:00 - 9:00  DEMO EN EMULADOR ANDROID
+LEER: "Ahora muestro la app en el emulador y haré login desde allí para probar la integración."
+OPCION A (ngrok):
+LEER: "La app apunta a la URL pública de ngrok; al hacer acciones verán las peticiones en la UI de ngrok."
+[ACCION] En la app: realizar login y crear una comida; durante la acción, muestra ngrok UI donde aparece la petición.
+
+OPCION B (adb reverse):
+[ACCION] En terminal: adb -s emulator-5554 reverse tcp:5000 tcp:5000
+LEER: "Con adb reverse la app puede usar http://10.0.2.2:5000 para hablar con el backend local. Ahora lo pruebo en la app." 
+[ACCION] En la app: login y crear comida; muestra que aparece en backend logs.
+
+9:00 - 9:40  CORRELACIONAR EVIDENCIAS
+LEER: "Para resumir la evidencia: he mostrado Swagger local, la URL pública de ngrok con la UI que registra peticiones, he ejecutado CRUD manual en Postman y la app móvil ha hecho peticiones que aparecen en la UI y en los logs del backend. Esto demuestra el flujo end-to-end."
+[ACCION] Mostrar simultáneamente: ngrok UI (request), Postman (respuesta) y terminal del backend (log de request).
+
+9:40 - 10:00  CIERRE
+LEER: "Esto concluye la demo. Si quieren, puedo repetir alguna parte o enviar la colección y el environment para que lo prueben. Gracias."
+[ACCION] Mostrar estructura del repo rápidamente: app.py, postman_collection.json, postman_environment.json, flutter_app/
+
+FRAMES DE RESPUESTA A PREGUNTAS (30s cada una)
+1) "¿Qué es ngrok y por qué lo usamos?": "Ngrok crea un túnel HTTPS público hacia un puerto local, útil para pruebas y demos sin desplegar la API. También expone una UI con logs que es evidencia de tráfico."
+2) "¿Cómo obtenemos el token y por qué lo guardamos?": "Hacemos POST /auth/login y guardamos access_token para usarlo en Authorization: Bearer <token> en las siguientes peticiones; así simulamos un cliente autenticado."
+3) "¿Qué hace adb reverse?": "Permite que el emulador redirija requests al puerto del host, de modo que la app use http://10.0.2.2:5000 como si fuese un servicio local."
+
+CONSEJOS PARA LA GRABACIÓN
+- Aumenta el tamaño de fuente en terminales y Postman.
+- Habla claro, mantén ritmo constante y mira a la cámara cuando expliques conceptos.
+- Si algo falla, explica brevemente la causa probable y reintenta; eso muestra conocimiento.
+
+FIN

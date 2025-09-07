@@ -1,0 +1,114 @@
+DEMO SCRIPT - FoodPlease
+Guion para demo grabada (hablar en español)
+
+Preparación previa (antes de grabar)
+- Abrir VS Code en la carpeta del proyecto.
+- Abrir Postman y Android Studio (AVD Manager).
+- Verificar que ngrok está instalado y accesible.
+- Configurar grabadora de pantalla y micrófono.
+
+Intro (10-20s)
+- Di: "Hola, soy [tu nombre]. Hoy demostraré el backend Flask del proyecto FoodPlease, su documentación OpenAPI/Swagger, cómo exponerlo con ngrok y cómo consumirlo manualmente con Postman. También ejecutaré la app Flutter en un emulador Android."
+- Mostrar: VS Code con `app.py` abierto.
+
+1) Verificar backend local (20-30s)
+- Decir: "Primero arranco y verifico el backend localmente."
+- Ejecutar (terminal, carpeta del repo):
+  powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Eduardo\Documents\FoodPlease\start_app_proc.ps1"
+  (o) python app.py
+- Mostrar en terminal: línea "* Serving Flask app 'app'".
+- Abrir navegador: http://127.0.0.1:5000/docs — decir: "Aquí está Swagger UI, útil para probar endpoints." 
+- Abrir http://127.0.0.1:5000/swagger.json y decir: "Este es el spec OpenAPI." 
+
+Qué decir: "Al levantar el servidor se genera la documentación automáticamente; la UI nos permite probar sin Postman." 
+
+2) Mostrar environment de Postman (10-15s)
+- Di: "En Postman uso un environment con variables para la base URL y token." 
+- En VS Code abrir `postman_environment.json` y explicar variables: baseUrl, access_token, last_id.
+
+3) Exponer API con ngrok (manual) (40-60s)
+- Di: "Voy a exponer la API para que sea accesible públicamente usando ngrok." 
+- Ejecutar en terminal:
+  ngrok http 5000 --host-header=localhost
+- Mostrar: la URL pública https://<public>.ngrok-free.app que ngrok devuelve.
+- Abrir el panel local de ngrok: http://127.0.0.1:4040 y explicar que aquí se pueden inspeccionar requests.
+- Verificar públicamente: abrir https://<public>.ngrok-free.app/swagger.json — di: "Así confirmo que la documentación está disponible públicamente." 
+- Nota técnica breve: "Si ngrok devuelve una página intersticial o 404, reinicio con --host-header=localhost." 
+
+4) Actualizar Postman environment (manual) (15s)
+- Di: "Actualizo la variable `baseUrl` en Postman con la URL pública de ngrok." 
+- En Postman > Environments: pegar `https://<public>.ngrok-free.app` en `baseUrl` y guardar.
+
+5) Secuencia manual en Postman — explicar y ejecutar cada request (2-4 min)
+Antes de cada request: decir el objetivo y qué se espera.
+
+5.1 Login
+- Di: "Primero hago login para obtener el token JWT." 
+- Request: POST {{baseUrl}}/auth/login
+  Body: { "username": "admin", "password": "password" }
+- Ejecutar Send, mostrar status 200 y el campo access_token.
+- Di: "Copio el token y lo pego en la variable `access_token` del environment para autorizar las siguientes peticiones." 
+
+5.2 Listar comidas
+- Di: "Listo, ahora consulto la lista de comidas." 
+- Request: GET {{baseUrl}}/comidas
+  Header: Authorization: Bearer {{access_token}}
+- Ejecutar y mostrar la respuesta JSON.
+
+5.3 Crear comida
+- Di: "Creo un recurso de ejemplo para demostrar CRUD." 
+- Request: POST {{baseUrl}}/comidas
+  Body: { "name": "Papas Fritas Demo", "price": 3.5 }
+- Ejecutar, mostrar el objeto creado con su `id`.
+- Copiar el `id` en `last_id` del environment.
+
+5.4 Obtener por id
+- Di: "Compruebo que puedo obtener el recurso recién creado." 
+- Request: GET {{baseUrl}}/comidas/{{last_id}}
+  Header: Authorization
+- Ejecutar y mostrar 200 con JSON.
+
+5.5 Actualizar (PUT)
+- Di: "Actualizo un campo del recurso (precio)." 
+- Request: PUT {{baseUrl}}/comidas/{{last_id}}
+  Body: { "price": 4.0 }
+- Ejecutar y mostrar que el precio cambió.
+
+5.6 Eliminar
+- Di: "Elimino el recurso y verifico que ya no existe." 
+- Request: DELETE {{baseUrl}}/comidas/{{last_id}}
+- Ejecutar, mostrar confirmación. Luego GET para verificar 404.
+
+6) Inspeccionar tráfico en ngrok (20s)
+- Di: "Voy a la UI de ngrok para inspeccionar una petición y sus headers/payload/response." 
+- En http://127.0.0.1:4040 seleccionar una petición y mostrar detalles.
+- Explicar cómo esos datos ayudan a debugear problemas.
+
+7) Android Studio y emulador (1-2 min)
+- Di: "Ahora muestro la app Flutter en un emulador y cómo se conecta a la API." 
+- Abrir Android Studio > AVD Manager > arrancar `emulator-5554`.
+- Mostrar terminal: adb devices — explicar estado `device` o `offline`.
+- Si `device`: ejecutar `adb reverse tcp:5000 tcp:5000` para permitir llamadas al host (opcional).
+- Alternativa: configurar la app para apuntar a la URL pública de ngrok (explicar dónde cambiar la URL en el código/configuración).
+- Ejecutar la app (en la carpeta flutter_app):
+  flutter run -d emulator-5554
+- Mostrar la app consumiendo la API y navegando.
+
+8) Resumen final (30s)
+- Di: "He demostrado: levantar backend, validar Swagger, exponer con ngrok, ejecutar peticiones manuales en Postman y ejecutar la app en un emulador."
+- Mostrar `postman_environment.json` actualizado y `auto_demo_results.json` como respaldo.
+
+Frases para usar como teleprompter (breve)
+- "Voy a explicar qué voy a hacer y por qué." 
+- "Levanto el servidor y verifico la documentación en Swagger." 
+- "Expongo la API con ngrok para acceder públicamente." 
+- "En Postman voy a hacer login y luego realizar operaciones CRUD manuales." 
+- "En el emulador muestro la app consumiendo la misma API." 
+
+Consejos de grabación
+- Ensaya la demo completa una vez antes de grabar.
+- Mantén abiertas las ventanas que mostrarás.
+- Habla claro y explica cada comando antes de ejecutarlo.
+- Si algo falla, explica por qué y cómo lo solucionarías (por ejemplo reiniciar ngrok con --host-header=localhost).
+
+Fin del guion.
